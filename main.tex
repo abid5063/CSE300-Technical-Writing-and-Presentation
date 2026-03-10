@@ -1,0 +1,1034 @@
+\documentclass{beamer}
+\usepackage{xcolor}
+\usepackage{graphicx}
+%\usepackage[a4paper, total={6in, 8in}]{geometry}
+\usepackage{tikz}
+\definecolor{mycolor1}{rgb}{124, 8, 38}
+\usetikzlibrary{shapes.geometric}
+\tikzstyle{letter} = [draw, rectangle, draw=red!50, fill=red!50, thick, text width=1cm, text centered]
+
+
+\usetheme{CambridgeUS}
+
+\title{Burrows–Wheeler Transform}
+\subtitle{Course: CSE 300}
+\author[2005063 \and 2005068 \and 2005083]
+{2005063-Abid Hasan Khondaker  \and 2005068-Md. Sumon Hossain \and 2005083-Jarin Tasnim Momo }
+\institute[CSE, BUET]
+{
+	Department of CSE\\
+	Bangladesh University of Engineering and Technology
+}
+\date{\today}
+
+% \AtBeginSection
+% {
+% 	\begin{frame}
+% 		\frametitle{Table of Contents}
+% 		\tableofcontents[currentsection]
+% 	\end{frame}
+% }
+
+\AtBeginSection
+{
+	\begin{frame}
+		\frametitle{Overview}
+		\tableofcontents[currentsection]
+	\end{frame}
+}
+
+\begin{document}
+	
+	\frame{\titlepage}
+	
+	% \begin{frame}
+	% 	\frametitle{Table of Contents}
+	% 	\tableofcontents
+	% \end{frame}
+	
+	\section{Introduction}
+
+ 
+		\begin{frame}
+			\frametitle{Introduction}
+			The Burrows-Wheeler transform (BWT) rearranges text for compression by grouping similar characters together. 
+   It's reversible and improves compression efficiency, with minimal added data. 
+
+
+   \begin{figure}
+       \centering
+       \includegraphics[width=0.5\linewidth]{images/picture 1.png}
+       \caption{Basic transformation}
+       \label{fig:enter-label}
+   \end{figure}
+   
+		\end{frame}
+
+\newpage
+
+	\section{Why BWT is needed?}
+		\begin{frame}{Why BWT is needed?}
+			\begin{tikzpicture}
+           
+            \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=12cm, text centered] (all) {G|G|G|G|G|A|A|A|A|T|T|T|T|T|T|C|C|C};
+        
+
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=all,  yshift=-1cm, text centered] (text1) {Suppose, this is a Genome String. Here, for compressing the data we can write the number of same consecutive neucleotide.};
+
+           
+            \node[draw,thick,  rectangle, draw=red, fill=red!50, text width=3cm, below of=all,  yshift=-3cm,  text centered] (compressed) {5G 4A 6T 3T};
+
+            \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=compressed,  yshift=-.5cm, text centered] (text2) {This method is called Run Length Encoding.};
+            \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=text2 ,  text centered] (text3) {How ever there is an evident problem. Can you see it ?};
+
+            
+
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=all,  yshift=-.5cm, text centered] (text1) {};
+        
+        \end{tikzpicture}
+		\end{frame}
+
+
+\newpage
+	\section{Problem of Run Length Encoding}
+		\begin{frame}{Problem of Run Length Encoding}
+			\begin{tikzpicture}
+           
+		
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=11cm, text centered] (text1) {There is no guarantee that the same neucleotides will be consecutive. For example : };
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=6cm, below of=text1 ,text centered] (str) {G|A|C|T|G|A|C};
+
+           
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm ,below of=str, text centered] (text2) {Here, the corresponding Run Length Code is twice in size of the original.};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=12cm, below of=text2 ,text centered] (str2) {1|G|1|A|1|C|1|T|1|G|1|A|1|C};
+
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm ,below of=str2, text centered] (text3) {The solution is to make the make the same neucleotides consecutive in such a way so that the main sequence can be extracted! };
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm ,below of=text3, text centered] (text4) {\textcolor{brown}{This is where BWT comes to play.\cite{ben}}};
+        
+        \end{tikzpicture}
+		\end{frame}
+
+\newpage
+	\section{Burrows-Wheeler transform's procedure (Part 1)}
+		\begin{frame}{Burrows-Wheeler transform's procedure}
+			\begin{tikzpicture}
+           
+             \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, text left aligned] (text1) {It basically makes the same same letters consecutive in such a way so that the original message is recoverable.y\cite{main}};
+        
+
+       
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm,below of=text1,  text centered] (text2) {\textcolor{brown}{It works in three 
+        step:}
+        };
+
+        \end{tikzpicture}
+
+        \begin{block}{1.Appending the last letter in the first}
+				We keep appending the last word in the first until the first letter comes to the last position. Keep all new strings in a matrix.
+			\end{block}
+
+        \begin{block}{\color{lightgray}2.Sort the output}
+        \color{lightgray}
+				From the previous matrix sort the rows lexicographically.
+			\end{block}
+
+        \begin{block}{\color{lightgray}3.Storing the last column, and data row}\color{lightgray}
+				The last elements of each row altogether is the transformed value. And the main string is created in one of the row. That row number is also stored.
+			
+		\color{black}
+		\end{block}	
+		\end{frame}
+\newpage
+	
+	% \section*{Simulation of Burrows-Wheeler transform}
+ \begin{center}
+     \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {B|A|N|A|N|A|\$};
+        \draw[black, thick, ->] (-1.95, -1) -- (-1.95, -.5);
+
+        \end{tikzpicture}
+		\end{frame}
+ \end{center}
+
+ \newpage
+	
+	% \section*{Simulation of Burrows-Wheeler transform}
+ \begin{center}
+     \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {\$|B|A|N|A|N|A};
+        \draw[black, thick, ->] (-1.3, -1) -- (-1.3, -.5);
+
+        \end{tikzpicture}
+		\end{frame}
+ \end{center}
+		
+\newpage
+    \begin{center}
+		\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+           
+               
+           
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {A|\$|B|A|N|A|N};
+        \draw[black, thick, ->] (-.7, -1) -- (-.7, -.5);
+        \end{tikzpicture}
+		\end{frame}
+  \end{center}
+\newpage
+    \begin{center}
+        \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {N|A|\$|B|A|N|A|\$};
+        \draw[black, thick, ->] (-.2, -1) -- (-.2, -.5);
+        \end{tikzpicture}
+		\end{frame}
+    \end{center}
+		
+\newpage
+    \begin{center}
+        \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {A|N|A|\$|B|A|N};
+        \draw[black, thick, ->] (.6, -1) -- (.6, -.5);
+        \end{tikzpicture}
+		\end{frame}
+    \end{center}
+		
+\newpage
+\begin{center}
+    \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {N|A|N|A|\$|B|A};
+        \draw[black, thick, ->] (1.2, -1) -- (1.2, -.5);
+        \end{tikzpicture}
+		\end{frame}
+\end{center}
+		
+\newpage
+    \begin{center}
+        \begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 1}
+				  Appending the last letter in the first
+			\end{block}
+   
+			\begin{tikzpicture}
+           
+            
+        \draw[black, thick, ->] (1.9, .6) -- (1.9, 2) -- (-1.75, 2)--(-1.75, .6) ;
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm, text centered] (str) {A|N|A|N|A|\$|B};
+        \draw[black, thick, ->] (1.7, -1) -- (1.7, -.5);
+        \end{tikzpicture}
+		\end{frame} 
+    \end{center}
+		
+\newpage
+
+\begin{center}
+    
+
+		\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Final matrix after rotation
+			\end{block}
+   
+			\begin{tikzpicture}
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (str1) {B|A|N|A|N|A|\$};
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, below of=str1, text centered] (strdol) {\$|B|A|N|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str3) {N|A|\$|B|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str4) {A|N|A|\$|B|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str5,text centered] (str6) {A|N|A|N|A|\$|B};
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+\newpage
+
+\section{Burrows-Wheeler transform's procedure (Part 2)}
+		\begin{frame}{Burrows-Wheeler transform's procedure}
+			\begin{tikzpicture}
+           
+             \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, text centered] (text1) {It basically makes the same same letters consecutive in such a way so that the original message is recoverable.};
+        
+
+       
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm,below of=text1,  text centered] (text2) {It works in three 
+        step:
+        };
+
+        \end{tikzpicture}
+
+        \begin{block}{\color{lightgray}1.Appending the last letter in the first}\color{lightgray}
+				We keep appending the last word in the first until the first letter comes to the last position. Keep all new strings in a matrix.
+			\end{block}
+\color{black}
+        \begin{block}{2.Sort the output}
+        
+				From the previous matrix sort the rows lexicographically.
+			\end{block}
+
+        \begin{block}{\color{lightgray}3.Storing the last column, and data row}\color{lightgray}
+				The last elements of each row altogether is the transformed value. And the main string is created in one of the row. That row number is also stored.
+			\end{block}
+		\color{black}
+			
+		\end{frame}
+\newpage
+
+
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (str1) {B|A|N|A|N|A|\$};
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, below of=str1, text centered] (strdol) {\$|B|A|N|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str3) {N|A|\$|B|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str4) {A|N|A|\$|B|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str5,text centered] (str6) {A|N|A|N|A|\$|B};
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (strdol.west)-- (-4, -1) -- (-4,0)--(str1.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+
+\newpage
+
+
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=strdol, text centered] (str1) {B|A|N|A|N|A|\$};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=str1, text centered] (str2) {A|\$|B|A|N|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str3) {N|A|\$|B|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str4) {A|N|A|\$|B|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str5,text centered] (str6) {A|N|A|N|A|\$|B};
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (str1.west)-- (-4, -1) -- (-4,-2)--(str2.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+
+  \newpage
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+       
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str2, text centered] (str1) {B|A|N|A|N|A|\$};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str3) {N|A|\$|B|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str4) {A|N|A|\$|B|A|N};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str5,text centered] (str6) {A|N|A|N|A|\$|B};
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (str3.west)-- (-4, -3) -- (-4,-4)--(str4.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+\newpage
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+       
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str2, text centered] (str1) {B|A|N|A|N|A|\$};
+
+      
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str4) {A|N|A|\$|B|A|N};
+          \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str3) {N|A|\$|B|A|N|A};
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str5,text centered] (str6) {A|N|A|N|A|\$|B};
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (str5.west)-- (-4, -5) -- (-4,-6)--(str6.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+\newpage
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+       
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str2, text centered] (str1) {B|A|N|A|N|A|\$};
+
+      
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str4) {A|N|A|\$|B|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str6) {A|N|A|N|A|\$|B};
+          \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str6,text centered] (str3) {N|A|\$|B|A|N|A};
+
+       
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (str1.west)-- (-4, -2) -- (-4,-3)--(str4.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+\newpage
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorting in alphabetical order:
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+       
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str4) {A|N|A|\$|B|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str4, text centered] (str1) {B|A|N|A|N|A|\$};
+
+      
+
+       
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str6) {A|N|A|N|A|\$|B};
+          \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str6,text centered] (str3) {N|A|\$|B|A|N|A};
+
+       
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str5) {N|A|N|A|\$|B|A};
+            
+       
+        
+        
+       % \draw[black, thick, <->] (3, -1) -- (5, -1) -- (5,0)--(3, 0) ;
+        \draw[black, thick, <->] (str1.west)-- (-4, -3) -- (-4,-4)--(str6.west)
+        
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+\newpage
+
+\begin{center}
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{}
+				  Sorted in lexicographic order 
+			\end{block}
+   
+			\begin{tikzpicture}
+        
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+        
+       
+
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str4) {A|N|A|\$|B|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str6) {A|N|A|N|A|\$|B};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str6, text centered] (str1) {B|A|N|A|N|A|\$};
+
+          \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str3) {N|A|\$|B|A|N|A};
+
+       
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str5) {N|A|N|A|\$|B|A};
+      
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+
+%end of sorting
+
+\section{Burrows-Wheeler transform's procedure (Part 3)}
+		\begin{frame}{Burrows-Wheeler transform's procedure}
+			\begin{tikzpicture}
+           
+             \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, text centered] (text1) {It basically makes the same same letters consecutive in such a way so that the original message is recoverable.};
+        
+
+       
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm,below of=text1,  text centered] (text2) {It works in three 
+        step:
+        };
+
+        \end{tikzpicture}
+
+        \begin{block}{\color{lightgray}1.Appending the last letter in the first}\color{lightgray}
+				We keep appending the last word in the first until the first letter comes to the last position. Keep all new strings in a matrix.
+			\end{block}
+
+        \begin{block}{\color{lightgray}2.Sort the output}
+        \color{lightgray}
+				From the previous matrix sort the rows lexicographically.
+			\end{block}
+\color{black}
+        \begin{block}{3.Storing the last column, and data row}
+				The last elements of each row altogether is the transformed value. And the main string is created in one of the row. That row number is also stored.
+			\end{block}
+		\color{black}
+			
+		\end{frame}
+\newpage
+\begin{center}
+    
+
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                
+   
+			\begin{tikzpicture}
+     \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm, text centered] (strdol) {\$|B|A|N|A|N|A};
+       \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,below of=strdol, text centered] (str2) {A|\$|B|A|N|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str2,text centered] (str4) {A|N|A|\$|B|A|N};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str4,text centered] (str6) {A|N|A|N|A|\$|B};
+         \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,  below of=str6, text centered] (str1) {B|A|N|A|N|A|\$};
+
+          \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str1,text centered] (str3) {N|A|\$|B|A|N|A};
+
+       
+        
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=4cm,
+        below of=str3,text centered] (str5) {N|A|N|A|\$|B|A};
+
+        \draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+
+        \node[draw, thick , rectangle, draw=black, fill=white, text width =3cm, yshift=-3cm, xshift=6cm, text centered] {\textcolor{brown}{ Storing the last column, and data row.}};
+         \draw[black, thick, ->]  (4,-3)--(3, -3) ;
+        \end{tikzpicture}
+		\end{frame} 
+  \end{center}
+\newpage
+
+\begin{frame}{Simulation of Burrows-Wheeler transform}
+                \begin{block}{Step 3}
+				  Storing the last column, and data row:
+			\end{block}
+   
+			\begin{tikzpicture}
+\node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, text centered] (text1) {So, the Burrows-Wheeler transformed string is :.};
+   
+        \node[draw, thick,  rectangle, draw=red, fill=red!50, text width=5cm,
+        below of=text1,text centered] (str6) {A|N|N|B|\$|A|A};
+
+%\node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=str6 ,text centered] (text2) {And the row number where the original string is genarated is 4};
+
+\node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm, below of=text2 ,text centered] (text2) {DONE!};
+
+        \end{tikzpicture}
+		\end{frame} 
+\newpage
+\section{Why last column is considered BWT?}
+\begin{frame}{Why last column is considered BWT?}
+\textcolor{blue}{The last column has a better symbol clustering than any other columns. }
+
+
+
+
+\textcolor{purple}{If we only have BWT of our string, we can recover the rest of the cyclic rotations entirely. The rest of the columns don’t possess this characteristic which is highly important while computing the inverse of BWT.\cite{gfg}}
+    
+\end{frame}
+\newpage
+\section{BWT Vs Sort}
+\begin{center}
+    
+
+\begin{frame}{BWT Vs Sort}
+\begin{tikzpicture}
+     \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, xshift=-2.4cm,yshift=0.5cm ,text centered] (text1) {BANANA\$};
+    
+\node[draw, thick,  rectangle, draw=white, fill=white, text width=5cm, xshift=1cm, yshift=1.1cm ,text centered] (text3) {Regular sort};
+
+
+
+ \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, xshift=4cm,yshift=0.5cm ,text centered] (text2) {\$AAABNN};
+
+ \draw[blue, thick , ->]{(text2.south)--(4,-1)--(-2.4,-1)--(text1.south)};
+ \node[draw, thick,  rectangle, draw=purple, fill=pink, text width=3cm, xshift=1cm, yshift=-1cm ,text centered] (text4) {NOT POSSIBLE};
+ \draw[blue, thick , ->]{(text1.east)--(text2.west)};
+
+\end{tikzpicture}
+    
+\end{frame}
+
+\begin{frame}{BWT Vs Sort}
+
+
+\begin{tikzpicture}
+     \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, xshift=-2.4cm,yshift=0.5cm ,text centered] (text1) {BANANA\$};
+    
+\node[draw, thick,  rectangle, draw=white, fill=white, text width=5cm, xshift=1cm, yshift=1.1cm ,text centered] (text3) {BWT};
+
+
+
+ \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, xshift=4cm,yshift=0.5cm ,text centered] (text2) {ANNB\$AA};
+
+ \draw[blue, thick , ->]{(text2.south)--(4,-1)--(-2.4,-1)--(text1.south)};
+ %\node[draw, thick,  rectangle, draw=purple, fill=pink, text width=3cm, xshift=1cm, yshift=-1cm ,text centered] (text4) {NOT POSSIBLE};
+ \draw[blue, thick , ->]{(text1.east)--(text2.west)};
+
+\node[draw, thick,  rectangle, draw=white, fill=white, text width=12cm,below of =text3, yshift=-3cm]{ \textcolor{purple}{It is possible to group similar letters together for compression with the help of BWT. Orginal word can be retrieve from sorted string.}};
+\end{tikzpicture}
+
+
+    
+\end{frame}
+\end{center}
+\newpage
+\section{Retrieving Orginal String}
+\begin{center}
+    \begin{frame}{}
+        Retrieving Orginal String. 
+        
+         \textcolor{purple}{To retrieve orginal string, we need to -}
+       
+             \begin{block} {}
+                1.sort the string(generated from BWT).
+            \end{block}
+             \begin{block} {}
+                2.remove duplicate from first and last column by annotating letter.
+            \end{block} 
+             \begin{block} {}
+                3.match each letter between first column and last column.
+            \end{block}
+              \end{frame}
+ \end{center}
+ \newpage 
+
+
+\begin{center}
+\begin{frame}{Retrieving Orginal String.}
+          \textcolor{purple}{To retrieve orginal string, we need to -}
+       
+             \begin{block} {}
+                1.sort the string(generated from BWT).
+            \end{block}
+             \begin{block} {}
+                \textcolor{gray}{2.remove duplicate from first and last column by annotating letter.}
+            \end{block} 
+             \begin{block} {}
+                \textcolor{gray}{3.match each letter between first column and last column.}
+            \end{block}
+            
+       \end{frame}
+  
+    
+\end{center}
+ \newpage 
+
+    \begin{frame}{   Retrieving Orginal String:
+    \textcolor{brown}{ Sort the string(generated from BWT).}
+   }
+      String generated from BWT = "ANNB\$AA".
+  Sorting in lexicographical order , we get ="\$AAABNN". 
+       
+       This the first column of our BW-matrix. 
+
+\begin{center}
+     \includegraphics[scale=.5]{images/image.png}
+\end{center}
+   \end{frame}
+   
+    \newpage
+    \begin{center}
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         \node[draw, thick,  rectangle, draw=white, fill=white, text width=5cm, ,text centered](text1){Before Anotation:};
+         \node[draw, thick,  rectangle, draw=white, fill=white,below of=text1, xshift=5cm, text width=2cm, ,text centered](text4){First column};
+         
+         
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=5cm, below of=text1,text centered](first){\$|A|A|A|B|N|N};
+          \node[draw, thick,  rectangle, draw=white, fill=white,below of=first, xshift=5cm,yshift=-1cm, text width=2cm, ,text centered](text4){last column};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=5cm,below of =first,yshift=-1cm ,text centered](last){A|N|N|B|\$|A|A};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        
+    \end{tikzpicture}
+        
+    \end{frame}
+ \end{center}
+ \newpage
+    \begin{center}
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+
+    
+
+         \node[draw, thick,  rectangle, draw=white, fill=white, text width=5cm, ,text centered](text1){After Anotation:};
+         \node[draw, thick,  rectangle, draw=white, fill=white,below of=text1, xshift=5cm, text width=2cm, ,text centered](text4){First column};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1 -B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white,below of=first, xshift=5cm,yshift=-1cm, text width=2cm, ,text centered](text4){last column};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        
+    \end{tikzpicture}
+        
+    \end{frame}
+ \end{center}
+
+ \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\_\_\_\_\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1 -B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Start from \$. Look for what is in exactly at the same position of $c_2$array};
+         \draw[black, thick, ->]  (-2.65, -1.45)--(-2.65, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+ \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\_\_\_\textcolor{purple}{A}\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Write the letter to result string .Then look for the same symbol in $c_1$ array.  };
+         \draw[black, thick, ->]  (-2.65, -1.45)--(-2.65, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+
+ \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\_\_\_\textcolor{purple}{A}\$ } };
+   \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Save the position at array and look for next letter at same position of $c_2$array  };
+         \draw[blue, thick, ->]  (-1.65, -1.45)--(-1.65, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+ \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\_\_\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Letter found! Write to result string . Do until you see \$. };
+         \draw[blue, thick, ->]  (-1.65, -1.45)--(-1.65, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+    
+    \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\_\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Letter found! Write to result string . Do until you see \$. };
+         \draw[blue, thick, ->]  (2.65, -1.45)--(2.65, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+  \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\_\textcolor{purple}{N}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Letter found! Write to result string . Do until you see \$. };
+         \draw[blue, thick, ->]  (-1.05, -1.45)--(-1.05, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+    \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \_\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+
+         
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Letter found! Write to result string . Do until you see \$. };
+         \draw[blue, thick, ->]  (1.45, -1.45)--(1.45, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+    \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \textcolor{purple}{B}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){Letter found! Write to result string . Do until you see \$. };
+         \draw[blue, thick, ->]  (-0.15, -1.45)--(-0.15, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+
+     \newpage
+   
+    \begin{frame}{Retrieving Orginal String}
+    \begin{tikzpicture}
+         %\draw[purple, thick] (1.7, -6.5) rectangle (2.7, 0.5);
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=3cm, text centered](text1){};
+        \node[draw, thick,  rectangle, draw=white, fill=white, text width=4cm, xshift=7cm, yshift=2cm,below of =text1,text centered](String){\textcolor{blue}{Result String: \textcolor{purple}{B}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\textcolor{purple}{N}\textcolor{purple}{A}\$ } };
+ \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=text1 , xshift=3.7cm,text centered](text5){  $  c_1$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm, below of=text1,text centered](first){$\$ -A_{3}-A_2 -A_1-B -N_1 -N_2$};
+          \node[draw, thick,  rectangle, draw=white, fill=white, text width=2cm, below of=first , xshift=3.7cm,yshift=-1cm,text centered](text6){$c_2$};
+         \node[draw, thick,  rectangle, draw=purple, fill=white, text width=6cm,below of =first,yshift=-1cm ,text centered](last){$A_3 -$ $N_2-$ $ N_1- $ $B-  \$- $ $A_1 -$ $A_2$};
+         % \draw[purple, thick] (3.7, -6.5) rectangle (4.7, 0.5);
+        \node[draw, thick,  rectangle, draw=purple, fill=white, text width=4cm, below of=text1,xshift=6.7cm, yshift=-1cm ,text centered](text2){We have reached to \$ symbol of $c_2$ array. And our result string is identical to orginal string.};
+         \draw[blue, thick, ->]  (0.55, -1.45)--(.55, -2.65) ;
+    \end{tikzpicture}
+        
+    \end{frame}
+    \begin{frame}{Reference}
+        \bibliographystyle{plain}
+\bibliography{ref}
+    \end{frame}
+    
+    \begin{frame}{End of Presentation!}
+    \begin{center}
+        
+    \large{THANK YOU!}
+    \end{center}
+     
+    \end{frame}
+ 
+\end{document}
+.
